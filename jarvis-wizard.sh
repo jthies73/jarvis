@@ -212,7 +212,8 @@ usage() {
   printf '\n%sUsage:%s ./jarvis-wizard.sh <stage>\n\n' "$BOLD" "$RESET"
   printf '  connect   find the Pi, fix its address, set up and test SSH (guide step 4)\n'
   printf '  tailscale reach jarvis from anywhere over Tailscale (guide step 7)\n'
-  printf '  secrets   Telegram bot, your Telegram ID, Jarvis'"'"'s OpenRouter key (guide step 9)\n\n'
+  printf '  secrets   Telegram bot, your Telegram ID, Jarvis'"'"'s OpenRouter key (guide step 9)\n'
+  printf '  password  set a new password for your user on jarvis\n\n'
   printf '  To start, run:  %s./jarvis-wizard.sh connect%s\n\n' "$BOLD" "$RESET"
 }
 
@@ -970,10 +971,63 @@ pause "Press Enter to finish"
 finish
 }
 
+password_stages() {
+
+TOTAL_STAGES=2
+
+banner "Set the password of your user on jarvis"
+
+# ── 1. Set it ─────────────────────────────────────────────────────────────
+stage "Choose a new password"
+JARVIS_USER=$(_existing JARVIS_USER || true)
+OLD_USER=$(_existing JARVIS_OLD_USER || true)
+[[ -n "$JARVIS_USER" ]] || { warn "$ENV_FILE is missing JARVIS_USER. Run connect first."; exit 1; }
+# The user whose sudo sets the password: the previous admin user, if there is one.
+ADMIN_USER="${OLD_USER:-$JARVIS_USER}"
+PI_HOST=""
+for h in jarvis jarvis-ts; do
+  for u in "$ADMIN_USER" "$JARVIS_USER"; do
+    ssh -o BatchMode=yes -o ConnectTimeout=5 -l "$u" "$h" true 2>/dev/null || continue 2
+  done
+  PI_HOST="$h"; break
+done
+[[ -n "$PI_HOST" ]] || { warn "Can't log in as $ADMIN_USER and $JARVIS_USER. Nothing changed."; exit 1; }
+say "This sets the password of ${BOLD}$JARVIS_USER${RESET} on jarvis. You need it for sudo"
+say "(admin commands), not for logging in: SSH only accepts your key."
+printf '\n'
+say "How it moves: you type it into 'passwd' on jarvis itself, over the"
+say "encrypted SSH connection. This script never sees it, and it's never"
+say "stored on this Mac."
+printf '\n'
+step "If asked for [sudo] password for $ADMIN_USER: type the ${BOLD}current${RESET} password of $ADMIN_USER."
+step "At 'New password', type the new one, then type it again."
+note "Nothing appears while you type. That's normal."
+printf '\n'
+confirm "Set a new password for $JARVIS_USER now?" || { warn "Nothing changed."; exit 1; }
+if ! ssh -t -l "$ADMIN_USER" "$PI_HOST" "sudo passwd $(printf %q "$JARVIS_USER")"; then
+  warn "The password was not changed. Re-run to try again."; exit 1
+fi
+pause
+
+# ── 2. Prove it works ─────────────────────────────────────────────────────
+stage "Check that the new password works"
+say "jarvis forgets any earlier sudo login, then asks for the new password."
+step "Type the ${BOLD}new${RESET} password of $JARVIS_USER."
+printf '\n'
+if ssh -t -l "$JARVIS_USER" "$PI_HOST" 'sudo -k; sudo -v'; then
+  printf '\n  %s✓%s %s can use sudo with the new password.\n' "$GREEN" "$RESET" "$JARVIS_USER"
+else
+  warn "sudo refused it. Don't remove any other admin user yet; re-run this stage."; exit 1
+fi
+pause "Press Enter to finish"
+finish
+}
+
 case "${1:-}" in
   connect) connect ;;
   tailscale) tailscale_stages ;;
   secrets) secrets_stages ;;
+  password) password_stages ;;
   *) usage; [[ -z "${1:-}" ]] && exit 0 || exit 1 ;;
 esac
 }
