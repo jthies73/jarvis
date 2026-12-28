@@ -25,9 +25,8 @@ metadata:
 # Set up a website project
 
 Turn one inquiry into a private repository with a first draft, plus a short
-list of what only people can do. The starter knows how a website is set up.
-This skill only covers the way there and back. If the two disagree, follow
-the starter and tell the user.
+list of what only people can do. The starter is only the website. How projects
+run is written here.
 
 ## When to Use
 
@@ -53,8 +52,8 @@ the starter and tell the user.
 
 ### 1. Check the inquiry
 
-1. Read `<inquiries>/<id>/inquiry.md`. The format
-   varies: answers from a form, an email or notes from a call.
+1. Read `<inquiries>/<id>/inquiry.md`. It is what the inquiry form sent. The
+   form changes over time, so go by what the answers mean, not by their layout.
 2. Search `projects/*/README.md` in the workspace for the id. If it is there,
    the project exists already: follow up instead.
 3. If the customer needs something the starter isn't made for (shop, member
@@ -83,20 +82,29 @@ workspace, because the workspace commits everything in it by itself.
 
 ### 3. Build the draft
 
-You are the "setup agent" that the project's `AGENTS.md` mentions. Read
-`AGENTS.md` and `README.md` there and follow "Set up a new website", with
-these additions:
+Work directly from the inquiry. The project's `AGENTS.md` is written for the
+website's later owner. You work for the developer, so its zones don't apply to
+you, but everything under "Always" does. Follow "Set up a new website" in
+`README.md`, with these additions:
 
-- **Brief:** sort the answers under the headings of `brief.md`. Nothing the
-  customer said gets lost, and nothing is added.
-- **To-do list:** adapt `TODO.md` to this project. Add what its features need,
-  for example a mailbox for a contact form. Write each task so that the person
-  can do it without asking back, and keep the order in which they are possible.
+- **Scope:** build what the inquiry asks for, starting from what the starter
+  has. Remove sections and languages nobody asked for.
+- **To-do list:** copy `templates/TODO.md` from this skill into the project and
+  adapt it:
+  - Never remove these, only adapt the wording: open questions, legal notice and
+    privacy notice, preview and "Go", repository transfer, publishing.
+  - Adapt hosting, domain, GitHub account and the Claude Code or Codex plan to
+    what the customer has. They stay on the list until the user confirms them.
+  - Add what the wanted features need, for example a mailbox for a contact form.
+  - Write each task so that the person can do it without asking back, and keep
+    the order in which they are possible.
 - **Already there:** what the customer says they have is a claim. Note it behind
   the task, and tick the box only once it is confirmed.
 - **Gaps:** put every unclear answer and every missing fact into the customer's
   open questions in `TODO.md`. Leave the sample in place where a fact is
   missing. The checks find it.
+- **Contact data:** the website gets only what the customer wants to publish.
+  The inquiry itself stays out of the repository.
 
 Don't run the build on the Pi, it has too little memory. GitHub does it.
 
